@@ -15,9 +15,9 @@ rosmaster_control:
     scan_rate: 5.0              # Hz
     scan_points: 360
 
-    # Depth camera (check the names with: ros2 topic list | grep -i -E "image|rgb|depth")
-    colour_topic: /ascamera/camera_publisher/rgb0/image
-    depth_topic: /ascamera/camera_publisher/depth0/image_raw
+    # Nuwa depth camera (Yahboom: ros2 launch ascamera hp60c.launch.py). Check with: ros2 topic list | grep ascamera
+    colour_topic: /ascamera_hp60c/camera_publisher/rgb0/image
+    depth_topic: /ascamera_hp60c/camera_publisher/depth0/image_raw
     camera_rate: 5.0            # Hz
     camera_width: 320           # px
     jpeg_quality: 60

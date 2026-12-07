@@ -8,15 +8,21 @@
 # This package is cloned into that workspace's src folder and built there,
 # so sourcing it loads both the Yahboom packages and rosmaster_control.
 YAHBOOM_WS=/home/jetson/yahboomcar_ros2_ws/yahboomcar_ws/install/setup.bash
+# Yahboom's library workspace: holds the depth camera driver (ascamera) and the LiDAR drivers (ydlidar_ros2_driver for the T-mini,
+# sllidar_ros2 for the C1). Not part of YAHBOOM_WS, so it is sourced separately.
+LIBRARY_WS=/home/jetson/yahboomcar_ros2_ws/software/library_ws/install/setup.bash
 # Tailscale address of this Jetson (check with: tailscale ip -4)
 TAILSCALE_IP=100.104.187.39
 
 # LiDAR and depth camera launch files. Leave empty to not start them here.
 # Find them with the steps in README.md ("Find the LiDAR and camera launch files").
-LIDAR_PACKAGE=
-LIDAR_LAUNCH=
-CAMERA_PACKAGE=
-CAMERA_LAUNCH=
+# T-mini LiDAR (Yahboom LiDAR course): ros2 launch ydlidar_ros2_driver ydlidar_launch.py
+# For the C1 LiDAR use: sllidar_ros2 and sllidar_c1_launch.py
+LIDAR_PACKAGE=ydlidar_ros2_driver
+LIDAR_LAUNCH=ydlidar_launch.py
+# Nuwa depth camera (Yahboom depth camera course): ros2 launch ascamera hp60c.launch.py
+CAMERA_PACKAGE=ascamera
+CAMERA_LAUNCH=hp60c.launch.py
 # -------------------------------------------
 
 # Same robot settings as ~/.bashrc and start_ackman.sh
@@ -26,6 +32,7 @@ export RPLIDAR_TYPE=tmini
 export CAMERA_TYPE=nuwa
 
 source /opt/ros/humble/setup.bash
+if [ -f "$LIBRARY_WS" ]; then source "$LIBRARY_WS"; fi
 source "$YAHBOOM_WS"
 
 ARGS="address:=$TAILSCALE_IP port:=9090"

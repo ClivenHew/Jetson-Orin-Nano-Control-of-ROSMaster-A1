@@ -7,8 +7,10 @@ What this folder is: the files that start the control program automatically when
 | `start_rosmaster_control.sh` | stays here | Loads ROS 2 and the Yahboom workspace (which contains this package), sets the robot variables, then launches rosbridge + the program (+ LiDAR and camera if set) |
 | `rosmaster-control.service` | `/etc/systemd/system/` | Runs the start script at boot as user `jetson`, restarts it if it stops |
 
-Settings to check at the top of `start_rosmaster_control.sh`: `YAHBOOM_WS`,
-`TAILSCALE_IP`, and the LiDAR and camera launch names.
+Settings to check at the top of `start_rosmaster_control.sh`: `YAHBOOM_WS`, `LIBRARY_WS`
+(Yahboom's LiDAR and camera driver workspace), `TAILSCALE_IP`, and the LiDAR and camera launch names.
+The LiDAR is set to the T-mini (`ydlidar_ros2_driver`, `ydlidar_launch.py`) and the depth camera
+to the Nuwa HP60C (`ascamera`, `hp60c.launch.py`).
 
 Commands:
 
