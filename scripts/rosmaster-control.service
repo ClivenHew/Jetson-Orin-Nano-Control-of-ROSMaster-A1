@@ -1,0 +1,16 @@
+# Copy to /etc/systemd/system/rosmaster-control.service (needs sudo). See README.md.
+[Unit]
+Description=ROSMASTER A1 control program for the dashboard (rosbridge + rosmaster_control)
+After=network-online.target tailscaled.service ackman.service
+Wants=network-online.target
+
+[Service]
+User=jetson
+ExecStart=/bin/bash /home/jetson/Jetson-Orin-Nano-Control-of-ROSMaster-A1/scripts/start_rosmaster_control.sh
+Restart=always
+RestartSec=5
+KillSignal=SIGINT
+TimeoutStopSec=10
+
+[Install]
+WantedBy=multi-user.target

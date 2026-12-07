@@ -1,0 +1,25 @@
+# Settings for the rosmaster_control program. Change a value, then:
+#   sudo systemctl restart rosmaster-control
+rosmaster_control:
+  ros__parameters:
+    # Safety limits (enforced on the robot, whatever the dashboard sends)
+    max_linear: 0.5             # m/s
+    max_angular: 1.0            # rad/s
+    max_move_distance: 5.0      # m, longest single move (case 120)
+    command_timeout: 0.5        # s, manual driving stops if not repeated
+    link_timeout: 1.5           # s, no heartbeat from the webserver = stop
+
+    # Data sent to the webserver
+    status_rate: 5.0            # Hz
+    scan_topic: /scan
+    scan_rate: 5.0              # Hz
+    scan_points: 360
+
+    # Depth camera (check the names with: ros2 topic list | grep -i -E "image|rgb|depth")
+    colour_topic: /ascamera/camera_publisher/rgb0/image
+    depth_topic: /ascamera/camera_publisher/depth0/image_raw
+    camera_rate: 5.0            # Hz
+    camera_width: 320           # px
+    jpeg_quality: 60
+    depth_max_m: 4.0            # m, colour scale of the depth view
+    camera_request_timeout: 5.0 # s
