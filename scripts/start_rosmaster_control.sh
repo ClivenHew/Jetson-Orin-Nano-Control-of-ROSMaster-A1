@@ -4,10 +4,10 @@
 # See README.md in this folder.
 
 # ---- Change these to match your Jetson ----
-# Yahboom workspace (same line as in ~/start_ackman.sh)
+# Yahboom workspace (same line as in ~/start_ackman.sh).
+# This package is cloned into that workspace's src folder and built there,
+# so sourcing it loads both the Yahboom packages and rosmaster_control.
 YAHBOOM_WS=/home/jetson/yahboomcar_ros2_ws/yahboomcar_ws/install/setup.bash
-# This repository's workspace (where you ran colcon build)
-CONTROL_WS=/home/jetson/Jetson-Orin-Nano-Control-of-ROSMaster-A1/install/setup.bash
 # Tailscale address of this Jetson (check with: tailscale ip -4)
 TAILSCALE_IP=100.104.187.39
 
@@ -27,7 +27,6 @@ export CAMERA_TYPE=nuwa
 
 source /opt/ros/humble/setup.bash
 source "$YAHBOOM_WS"
-source "$CONTROL_WS"
 
 ARGS="address:=$TAILSCALE_IP port:=9090"
 if [ -n "$LIDAR_PACKAGE" ] && [ -n "$LIDAR_LAUNCH" ]; then

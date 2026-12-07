@@ -19,15 +19,30 @@ works even when the 4G link drops.
         /dashboard/camera/...      (JPEG, only when someone watches)  /scan <- LiDAR, images <- Nuwa camera
 ```
 
-## Folders
+## What is in this package
 
-| Folder | What it is |
+This repository is one ROS 2 Python package (`rosmaster_control`). It is cloned into the
+`src` folder of the Yahboom workspace on the Jetson and built there with the Yahboom packages.
+
+| Item | What it is |
 |---|---|
-| `src/` | The ROS 2 workspace source folder (what `colcon build` builds) |
-| `src/rosmaster_control/` | The ROS 2 package: `main.py` and one script per action |
+| `rosmaster_control/` | The Python code: `main.py` plus one script per action (see its README) |
+| `launch/` | Starts rosbridge, this program and optionally the LiDAR and camera |
+| `config/` | Settings: speed limits, timeouts, camera topics, stream rates |
 | `scripts/` | Start script and systemd service that run everything at boot |
+| `resource/` | Marker file ROS 2 uses to find the package (do not edit) |
+| `package.xml` | Package name, description and what it depends on |
+| `setup.py`, `setup.cfg` | How `colcon build` installs it; makes the `main` executable |
 
 Each folder has its own README.
+
+Run it on its own (after building and sourcing):
+
+```
+ros2 run rosmaster_control main                 # commands from the dashboard
+ros2 run rosmaster_control main --menu          # also a typed menu, for testing
+ros2 launch rosmaster_control rosmaster_control.launch.py   # with rosbridge (what the service does)
+```
 
 ## Commands (cases)
 
@@ -57,11 +72,15 @@ Safety, all enforced on the robot:
 
 Do this on the Jetson (keyboard and screen, or RustDesk). Open a terminal with Ctrl+Alt+T.
 Lines starting with `$` are commands: type them without the `$`.
-Before you start, push this repository to GitHub from your PC.
+
+The Yahboom workspace is `/home/jetson/yahboomcar_ros2_ws/yahboomcar_ws`. If yours is
+different (`grep source ~/start_ackman.sh` shows it), use your path everywhere below and in
+`scripts/start_rosmaster_control.sh` and `scripts/rosmaster-control.service`.
 
 ### Step 1: Switch off the old rosbridge service
 
-The new program starts its own rosbridge, so the one set up earlier must stop:
+The new program starts its own rosbridge, so the one set up earlier must stop (it stays off
+after a reboot):
 
 ```
 $ sudo systemctl disable --now rosbridge
@@ -79,34 +98,20 @@ If it prints a version number, go on. If it says `No module named 'cv2'`:
 $ sudo apt install -y python3-opencv
 ```
 
-### Step 3: Download this repository
+### Step 3: Download this package into the Yahboom workspace
 
 ```
-$ cd ~
+$ cd /home/jetson/yahboomcar_ros2_ws/yahboomcar_ws/src
 $ git clone https://github.com/ClivenHew/Jetson-Orin-Nano-Control-of-ROSMaster-A1.git
 ```
 
-If the repository is private, GitHub asks for a user name and password: use your GitHub user
-name and a personal access token (GitHub > Settings > Developer settings > Personal access tokens)
-as the password.
-
-### Step 4: Build it
-
-```
-$ source /opt/ros/humble/setup.bash
-$ source /home/jetson/yahboomcar_ros2_ws/yahboomcar_ws/install/setup.bash
-$ cd ~/Jetson-Orin-Nano-Control-of-ROSMaster-A1
-$ colcon build --symlink-install
-```
-
-It should end with `Summary: 1 package finished`. Use your own Yahboom workspace path on the
-second line if it is different (`grep source ~/start_ackman.sh` shows it).
-
-### Step 5: Find the LiDAR and camera launch files
+### Step 4: Find the LiDAR and camera launch files
 
 The chassis driver does not start the LiDAR or the depth camera. Find their packages:
 
 ```
+$ source /opt/ros/humble/setup.bash
+$ source /home/jetson/yahboomcar_ros2_ws/yahboomcar_ws/install/setup.bash
 $ ros2 pkg list | grep -i -E "lidar|ascamera|camera|orbbec"
 ```
 
@@ -127,22 +132,37 @@ The LiDAR is right when `/scan` appears. The camera is right when image topics a
 Write down: the LiDAR package and launch file, the camera package and launch file, and the
 names of the colour image topic and the depth image topic. Press Ctrl+C to stop them.
 
-Send these to Claude if unsure; it can check them.
+Send these to Claude if unsure; it can check them. You can skip steps 4 and 5 for now:
+driving, buzzer and readings work without them.
 
-### Step 6: Put those names in the settings
+### Step 5: Put those names in the settings
 
 ```
-$ nano ~/Jetson-Orin-Nano-Control-of-ROSMaster-A1/scripts/start_rosmaster_control.sh
+$ cd /home/jetson/yahboomcar_ros2_ws/yahboomcar_ws/src/Jetson-Orin-Nano-Control-of-ROSMaster-A1
+$ nano scripts/start_rosmaster_control.sh
 ```
 
 Fill in `LIDAR_PACKAGE`, `LIDAR_LAUNCH`, `CAMERA_PACKAGE`, `CAMERA_LAUNCH`. Check the
 `YAHBOOM_WS` line too. Save with Ctrl+O, Enter, exit with Ctrl+X.
 
 ```
-$ nano ~/Jetson-Orin-Nano-Control-of-ROSMaster-A1/src/rosmaster_control/config/rosmaster_control.yaml
+$ nano config/rosmaster_control.yaml
 ```
 
-Set `colour_topic` and `depth_topic` to the image topics from step 5. Save and exit.
+Set `colour_topic` and `depth_topic` to the image topics from step 4. Save and exit.
+
+### Step 6: Build it
+
+Build only this package (the Yahboom packages are left as they are):
+
+```
+$ cd /home/jetson/yahboomcar_ros2_ws/yahboomcar_ws
+$ source /opt/ros/humble/setup.bash
+$ colcon build --packages-select rosmaster_control
+```
+
+It should end with `Summary: 1 package finished`. Run this again whenever you change a file in
+`config/` or `launch/`.
 
 ### Step 7: Test with the local menu (no dashboard needed)
 
@@ -150,17 +170,17 @@ Lift the wheels off the ground or keep the robot's remote within reach.
 
 ```
 $ export ROS_DOMAIN_ID=62
-$ source ~/Jetson-Orin-Nano-Control-of-ROSMaster-A1/install/setup.bash
-$ ros2 run rosmaster_control main --menu --ros-args --params-file ~/Jetson-Orin-Nano-Control-of-ROSMaster-A1/src/rosmaster_control/config/rosmaster_control.yaml
+$ source /home/jetson/yahboomcar_ros2_ws/yahboomcar_ws/install/setup.bash
+$ ros2 run rosmaster_control main --menu --ros-args --params-file $(ros2 pkg prefix rosmaster_control)/share/rosmaster_control/config/rosmaster_control.yaml
 ```
 
-It prints `Robot ready.` and the menu. Try `200` (buzzer on), `210` (off), `300` (servos),
-`900` (readings), then `120` with 0.3 m at 0.2 m/s. Choose `1000` to exit.
+It prints `Robot ready.` and the menu. Try `200` (buzzer on), `210` (off), `900` (readings),
+then `120` with 0.3 m at 0.2 m/s. Choose `1000` to exit.
 
 ### Step 8: Test the full start script
 
 ```
-$ bash ~/Jetson-Orin-Nano-Control-of-ROSMaster-A1/scripts/start_rosmaster_control.sh
+$ bash /home/jetson/yahboomcar_ros2_ws/yahboomcar_ws/src/Jetson-Orin-Nano-Control-of-ROSMaster-A1/scripts/start_rosmaster_control.sh
 ```
 
 Look for `Rosbridge WebSocket server started on port 9090` and `Robot ready.` Press Ctrl+C.
@@ -168,7 +188,7 @@ Look for `Rosbridge WebSocket server started on port 9090` and `Robot ready.` Pr
 ### Step 9: Start it at every boot
 
 ```
-$ sudo cp ~/Jetson-Orin-Nano-Control-of-ROSMaster-A1/scripts/rosmaster-control.service /etc/systemd/system/
+$ sudo cp /home/jetson/yahboomcar_ros2_ws/yahboomcar_ws/src/Jetson-Orin-Nano-Control-of-ROSMaster-A1/scripts/rosmaster-control.service /etc/systemd/system/
 $ sudo systemctl daemon-reload
 $ sudo systemctl enable --now rosmaster-control
 $ systemctl status rosmaster-control          # active (running). Press q to leave.
@@ -188,10 +208,11 @@ ROSMASTER page shows Online once the dashboard update is pushed.
 ## Updating later
 
 ```
-$ cd ~/Jetson-Orin-Nano-Control-of-ROSMaster-A1
+$ cd /home/jetson/yahboomcar_ros2_ws/yahboomcar_ws/src/Jetson-Orin-Nano-Control-of-ROSMaster-A1
 $ git pull
-$ source /opt/ros/humble/setup.bash && source /home/jetson/yahboomcar_ros2_ws/yahboomcar_ws/install/setup.bash
-$ colcon build --symlink-install
+$ cd /home/jetson/yahboomcar_ros2_ws/yahboomcar_ws
+$ source /opt/ros/humble/setup.bash
+$ colcon build --packages-select rosmaster_control
 $ sudo systemctl restart rosmaster-control
 ```
 
@@ -204,9 +225,10 @@ $ sudo systemctl restart rosmaster-control
 
 | What you see | Why | Fix |
 |---|---|---|
-| `Package 'rosmaster_control' not found` | Workspace not built or not sourced | Redo step 4; check `CONTROL_WS` in the start script |
+| `Package 'rosmaster_control' not found` | Not built, or the Yahboom workspace not sourced | Redo step 6; check `YAHBOOM_WS` in the start script |
 | `Chassis driver not detected` | Ackman driver not running, or ROS_DOMAIN_ID differs | `systemctl status ackman`; both must use 62 |
 | `Servo ... yahboomcar_msgs not found` | Yahboom workspace not sourced | Check `YAHBOOM_WS` in the start script |
 | `Link to webserver lost. Robot stopped` | No heartbeat from the dashboard for 1.5 s | Normal when the dashboard is off; check Tailscale on both ends |
-| Dashboard shows no camera image | Wrong topic names, or camera not started | Redo steps 5 and 6; `ros2 topic hz <topic>` |
+| Dashboard shows no camera image | Wrong topic names, or camera not started | Redo steps 4 to 6; `ros2 topic hz <topic>` |
+| Settings change has no effect | Package not rebuilt | Redo step 6, then `sudo systemctl restart rosmaster-control` |
 | `Cannot assign requested address` | Tailscale not up yet at boot | Nothing: the service restarts every 5 s |

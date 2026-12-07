@@ -4,10 +4,10 @@ What this folder is: the files that start the control program automatically when
 
 | File | Goes to | What it does |
 |---|---|---|
-| `start_rosmaster_control.sh` | stays here | Loads ROS 2, the Yahboom workspace and this workspace, sets the robot variables, then launches rosbridge + the program (+ LiDAR and camera if set) |
+| `start_rosmaster_control.sh` | stays here | Loads ROS 2 and the Yahboom workspace (which contains this package), sets the robot variables, then launches rosbridge + the program (+ LiDAR and camera if set) |
 | `rosmaster-control.service` | `/etc/systemd/system/` | Runs the start script at boot as user `jetson`, restarts it if it stops |
 
-Settings to check at the top of `start_rosmaster_control.sh`: `YAHBOOM_WS`, `CONTROL_WS`,
+Settings to check at the top of `start_rosmaster_control.sh`: `YAHBOOM_WS`,
 `TAILSCALE_IP`, and the LiDAR and camera launch names.
 
 Commands:

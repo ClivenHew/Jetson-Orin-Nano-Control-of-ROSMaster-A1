@@ -6,7 +6,7 @@ Wants=network-online.target
 
 [Service]
 User=jetson
-ExecStart=/bin/bash /home/jetson/Jetson-Orin-Nano-Control-of-ROSMaster-A1/scripts/start_rosmaster_control.sh
+ExecStart=/bin/bash /home/jetson/yahboomcar_ros2_ws/yahboomcar_ws/src/Jetson-Orin-Nano-Control-of-ROSMaster-A1/scripts/start_rosmaster_control.sh
 Restart=always
 RestartSec=5
 KillSignal=SIGINT
