@@ -16,10 +16,11 @@ TAILSCALE_IP=100.104.187.39
 
 # LiDAR and depth camera launch files. Leave empty to not start them here.
 # Find them with the steps in README.md ("Find the LiDAR and camera launch files").
-# T-mini LiDAR (Yahboom LiDAR course): ros2 launch ydlidar_ros2_driver ydlidar_launch.py
-# For the C1 LiDAR use: sllidar_ros2 and sllidar_c1_launch.py
-LIDAR_PACKAGE=ydlidar_ros2_driver
-LIDAR_LAUNCH=ydlidar_launch.py
+# This robot has the Slamtec SLAM C1 LiDAR (confirmed 2026-12-08: ros2 launch sllidar_ros2 sllidar_c1_launch.py
+# reports "health status OK" and scans at 10 Hz). It is NOT a T-mini: the T-mini driver
+# (ydlidar_ros2_driver, ydlidar_launch.py) cannot talk to it and fails with "health code -1".
+LIDAR_PACKAGE=sllidar_ros2
+LIDAR_LAUNCH=sllidar_c1_launch.py
 # Nuwa depth camera (Yahboom depth camera course): ros2 launch ascamera hp60c.launch.py
 CAMERA_PACKAGE=ascamera
 CAMERA_LAUNCH=hp60c.launch.py
@@ -28,7 +29,7 @@ CAMERA_LAUNCH=hp60c.launch.py
 # Same robot settings as ~/.bashrc and start_ackman.sh
 export ROS_DOMAIN_ID=62
 export ROBOT_TYPE=A1
-export RPLIDAR_TYPE=tmini
+export RPLIDAR_TYPE=c1
 export CAMERA_TYPE=nuwa
 
 source /opt/ros/humble/setup.bash

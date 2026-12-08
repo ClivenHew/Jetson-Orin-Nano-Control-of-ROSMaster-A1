@@ -9,8 +9,9 @@ What this folder is: the files that start the control program automatically when
 
 Settings to check at the top of `start_rosmaster_control.sh`: `YAHBOOM_WS`, `LIBRARY_WS`
 (Yahboom's LiDAR and camera driver workspace), `TAILSCALE_IP`, and the LiDAR and camera launch names.
-The LiDAR is set to the T-mini (`ydlidar_ros2_driver`, `ydlidar_launch.py`) and the depth camera
-to the Nuwa HP60C (`ascamera`, `hp60c.launch.py`).
+The LiDAR is set to the Slamtec SLAM C1 (`sllidar_ros2`, `sllidar_c1_launch.py`) and the depth camera
+to the Nuwa HP60C (`ascamera`, `hp60c.launch.py`). Note: this robot's LiDAR is a C1, not a T-mini.
+The T-mini driver (`ydlidar_ros2_driver`) can't talk to it and fails with "health code -1".
 
 Commands:
 
